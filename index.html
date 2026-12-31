@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nyårsquiz 2026 – Lekledare</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#050814',
+              900: '#0b1120',
+              800: '#131d36',
+              700: '#1e2c4f',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top center, #131d36 0%, #0b1120 45%, #050814 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .gold-glow {
+      box-shadow: 0 0 20px rgba(234, 179, 8, 0.14);
+    }
+    .tab-active {
+      color: #facc15;
+      background-color: rgba(250, 204, 21, 0.12);
+    }
+    .card-played {
+      opacity: 0.68;
+      border-color: rgba(34, 197, 94, 0.4) !important;
+    }
+    /* Prevent iOS zoom on inputs */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased pb-28">
+
+  <!-- TOP HEADER & STOPWATCH WIDGET -->
+  <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-gold-500/20 shadow-lg">
+    <div class="max-w-xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-extrabold shadow-md">
+            🎉
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-gold-300 leading-tight">Nyårsquiz 2026</h1>
+            <p class="text-[11px] text-slate-400 font-medium">Lekledarverktyg • Max 58 p</p>
+          </div>
+        </div>
+        <button id="btnRules" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-gold-300 active:scale-95 transition">
+          Regler
+        </button>
+      </div>
+
+      <!-- Compact Stopwatch Widget -->
+      <div class="mt-2.5 bg-navy-950/90 border border-gold-500/25 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Timer</span>
+          <span id="timerDisplay" class="text-xl font-extrabold text-gold-400 tabular-nums tracking-tight">00.0s</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnTimerToggle" class="px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs active:scale-95 transition shadow">
+            Starta
+          </button>
+          <button id="btnTimerReset" class="px-3 py-1.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 font-semibold text-xs active:scale-95 transition">
+            Nollställ
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+    <!-- TAB 1: DEL 1 -->
+    <section id="tab-del1" class="tab-panel space-y-3"></section>
+
+    <!-- TAB 2: DEL 2 -->
+    <section id="tab-del2" class="tab-panel hidden space-y-3"></section>
+
+    <!-- TAB 3: DEL 3 -->
+    <section id="tab-del3" class="tab-panel hidden space-y-3"></section>
+
+    <!-- TAB 4: DEL 4 -->
+    <section id="tab-del4" class="tab-panel hidden space-y-3"></section>
+
+    <!-- TAB 5: POÄNG / SCOREBOARD -->
+    <section id="tab-poang" class="tab-panel hidden space-y-4"></section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-navy-900/95 backdrop-blur-md border-t border-gold-500/20">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1 px-2 py-2">
+      <button data-tab="del1" class="nav-btn tab-active flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-1">🎵</span>
+        <span>Del 1</span>
+      </button>
+      <button data-tab="del2" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-1">🌍</span>
+        <span>Del 2</span>
+      </button>
+      <button data-tab="del3" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-1">📅</span>
+        <span>Del 3</span>
+      </button>
+      <button data-tab="del4" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-1">⚡</span>
+        <span>Del 4</span>
+      </button>
+      <button data-tab="poang" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-1">🏆</span>
+        <span>Poäng</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-gold-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-gold-300">Regler & Poängöversikt</h2>
+        <button id="btnCloseRules" class="w-9 h-9 rounded-full bg-navy-800 text-slate-300 font-bold text-lg flex items-center justify-center active:scale-95">×</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-navy-800/80 border border-slate-700/70">
+          <p class="font-bold text-gold-400">Del 1: Intro-fällan (Max 20 p)</p>
+          <p class="text-xs text-slate-300 mt-0.5">10 låtar, ett per årtionde. Spela 5–10 sek innan sången. 1 p artist + 1 p låt.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-navy-800/80 border border-slate-700/70">
+          <p class="font-bold text-gold-400">Del 2: Året som gått 2026 (Max 18 p)</p>
+          <p class="text-xs text-slate-300 mt-0.5">6 låtar kopplade till 2026. 1 p artist + 1 p låt + 1 p händelse/dag.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-navy-800/80 border border-slate-700/70">
+          <p class="font-bold text-gold-400">Del 3: Årtalsspaning (Max 10 p)</p>
+          <p class="text-xs text-slate-300 mt-0.5">5 låtar, bara årtal! Exakt rätt år = <strong class="text-emerald-400">+2,0 p</strong>. Annars <strong class="text-rose-400">−0,1 p per felår</strong> (max −2,0 p per låt).</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-navy-800/80 border border-slate-700/70">
+          <p class="font-bold text-gold-400">Del 4: Nyårs-SNABBIS (Max 10 p)</p>
+          <p class="text-xs text-slate-300 mt-0.5">5 låtar. Spela FÖRST, ställ frågan EFTER! 2 p per rätt svar.</p>
+        </div>
+      </div>
+      <div class="pt-1 flex justify-between items-center text-xs text-slate-400">
+        <span>Total maxpoäng: <strong class="text-gold-300">58 p</strong></span>
+        <button id="btnResetPlayed" class="text-rose-400 font-semibold underline">Nollställ avbockade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL (no alert/confirm!) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-slate-700 rounded-3xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
+      <h3 class="text-base font-bold text-white" id="confirmTitle">Ta bort lag?</h3>
+      <p class="text-xs text-slate-300" id="confirmText">Är du säker på att du vill ta bort detta lag och alla dess poäng?</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnConfirmCancel" class="py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 font-semibold text-sm active:scale-95">Avbryt</button>
+        <button id="btnConfirmOk" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm active:scale-95">Ta bort</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: NYÅRSQUIZ 2026
+    // =========================================================================
+    const QUIZ_DATA = {
+      del1: [
+        { id: 'd1-1', label: '1930-tal', artist: 'Benny Goodman', title: 'Sing, Sing, Sing (1937)', cue: 'Det ikoniska trumintrot.' },
+        { id: 'd1-2', label: '1940-tal', artist: 'Glenn Miller', title: 'In the Mood (1939/40-talsklassiker)', cue: 'Saxofonriffet i början.' },
+        { id: 'd1-3', label: '1950-tal', artist: 'Chuck Berry', title: 'Johnny B. Goode (1958)', cue: 'Det klassiska gitarrintrot.' },
+        { id: 'd1-4', label: '1960-tal', artist: 'The Beatles', title: 'Come Together (1969)', cue: 'Det dova bas- och trumintrot + viskandet "shoot me".' },
+        { id: 'd1-5', label: '1970-tal', artist: 'Deep Purple', title: 'Smoke on the Water (1972)', cue: 'Världens kanske mest kända gitarriff.' },
+        { id: 'd1-6', label: '1980-tal', artist: 'Michael Jackson', title: 'Billie Jean (1982)', cue: 'Trumkompet och basgången som kickar in.' },
+        { id: 'd1-7', label: '1990-tal', artist: 'The Verve', title: 'Bitter Sweet Symphony (1997)', cue: 'Stråkloopen.' },
+        { id: 'd1-8', label: '2000-tal', artist: 'The White Stripes', title: 'Seven Nation Army (2003)', cue: 'Det tunga "bas"-riffet (oktaverad gitarr).' },
+        { id: 'd1-9', label: '2010-tal', artist: 'Avicii', title: 'Levels (2011)', cue: 'Den uppåtgående syntslingan.' },
+        { id: 'd1-10', label: '2020-tal', artist: 'The Weeknd', title: 'Blinding Lights (2019/2020)', cue: 'Den 80-talsdoftande synten i början.' }
+      ],
+      del2: [
+        { id: 'd2-1', label: 'Jan–Feb', artist: 'Foreigner', title: 'Cold as Ice (alt. Vanilla Ice – Ice Ice Baby)', event: 'Trumps anspråk på Grönland (januari).' },
+        { id: 'd2-2', label: 'Mar–Apr', artist: 'The Beatles', title: 'Here Comes the Sun', event: 'Förnybar energi slår kol globalt för första gången i modern tid (aprilrapport).' },
+        { id: 'd2-3', label: 'Maj–Jun', artist: '*NSYNC', title: "It's Gonna Be Me", event: 'Första maj (klassiska memet: "It\'s gonna be May!").' },
+        { id: 'd2-4', label: 'Jul–Aug', artist: 'Gipsy Kings', title: 'Bamboléo (alt. Shakira – Waka Waka)', event: 'Spanien vinner Fotbolls-VM 2026 (final i juli).' },
+        { id: 'd2-5', label: 'Sep–Okt', artist: 'The Rolling Stones', title: "You Can't Always Get What You Want", event: 'Riksdagsvalet i Sverige (13 september).' },
+        { id: 'd2-6', label: 'Nov–Dec', artist: 'The Clash', title: 'I Fought the Law', event: 'Släppet av Grand Theft Auto VI / GTA VI (19 november).' }
+      ],
+      del3: [
+        { id: 'd3-1', label: 'Låt 1', artist: 'The Rolling Stones', title: "(I Can't Get No) Satisfaction", year: 1965 },
+        { id: 'd3-2', label: 'Låt 2', artist: 'ABBA', title: 'Dancing Queen', year: 1976 },
+        { id: 'd3-3', label: 'Låt 3', artist: 'Eurythmics', title: 'Sweet Dreams (Are Made of This)', year: 1983 },
+        { id: 'd3-4', label: 'Låt 4', artist: 'Nirvana', title: 'Smells Like Teen Spirit', year: 1991 },
+        { id: 'd3-5', label: 'Låt 5', artist: 'Amy Winehouse', title: 'Rehab', year: 2006 }
+      ],
+      del4: [
+        {
+          id: 'd4-1',
+          label: 'Klipp 1',
+          artist: 'Queen',
+          title: 'Bohemian Rhapsody (första ca 18–20 sek)',
+          question: 'Hur många sekunder hörde vi av låten?',
+          answer: 'Exakt tid från ditt klipp (2 p exakt, 1 p inom ±2 sek).',
+          noteKey: 'queenSec',
+          noteLabel: 'Ditt facit: Exakt antal sekunder (Queen)'
+        },
+        {
+          id: 'd4-2',
+          label: 'Klipp 2',
+          artist: 'Daft Punk',
+          title: 'Around the World (30 sek av refrängen)',
+          question: 'Hur många gånger sa/sjöng de orden "Around the world"?',
+          answer: 'Se ditt sparade antal i anteckningsfältet nedan.',
+          noteKey: 'daftCount',
+          noteLabel: 'Ditt facit: Exakt antal "Around the world"'
+        },
+        {
+          id: 'd4-3',
+          label: 'Klipp 3',
+          artist: 'Pink Floyd',
+          title: 'Money (första 15–20 sek)',
+          question: 'Vilka ljud skapar själva takten i början av låten (istället för vanliga trummor)?',
+          answer: 'Kassaapparater / mynt / sedlar som rivs.'
+        },
+        {
+          id: 'd4-4',
+          label: 'Klipp 4',
+          artist: 'ABBA',
+          title: 'Happy New Year (introt + första raden)',
+          question: 'Vilken dryck nämndes i den allra första textraden?',
+          answer: 'Champagne ("No more champagne...").'
+        },
+        {
+          id: 'd4-5',
+          label: 'Klipp 5',
+          artist: 'Bad Bunny',
+          title: 'Tití Me Preguntó (25–30 sek)',
+          question: 'Vad är det hans faster/moster ("Tití") frågar honom i låttiteln?',
+          answer: 'Om han har många flickvänner ("si tengo mucha\' novia\'"). (1 p för bara flickvänner/kärleksliv.)'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nyarsquiz_2026_state_v1';
+
+    let state = {
+      played: {},       // { [id]: boolean }
+      revealed: {},     // { [id]: boolean } (not persisted intentionally for spoiler protection on reload)
+      notes: {
+        queenSec: '',
+        daftCount: ''
+      },
+      teams: []         // [{ id, name, d1, d2, d4, d3Guesses: ['','','','',''] }]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.played = parsed.played || {};
+          state.notes = parsed.notes || { queenSec: '', daftCount: '' };
+          state.teams = Array.isArray(parsed.teams) ? parsed.teams : [];
+        }
+      } catch (e) {
+        console.warn('Kunde inte läsa localStorage', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          played: state.played,
+          notes: state.notes,
+          teams: state.teams
+        }));
+      } catch (e) {
+        console.warn('Kunde inte spara till localStorage', e);
+      }
+    }
+
+    // =========================================================================
+    // STOPWATCH LOGIC
+    // =========================================================================
+    let timerRunning = false;
+    let timerStart = 0;
+    let timerElapsed = 0;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const btnTimerToggle = document.getElementById('btnTimerToggle');
+    const btnTimerReset = document.getElementById('btnTimerReset');
+
+    function updateTimerUI() {
+      const totalMs = timerRunning ? timerElapsed + (performance.now() - timerStart) : timerElapsed;
+      const secs = (totalMs / 1000).toFixed(1);
+      const padded = secs < 10 ? '0' + secs : secs;
+      timerDisplay.textContent = `${padded}s`;
+    }
+
+    btnTimerToggle.addEventListener('click', () => {
+      if (timerRunning) {
+        timerElapsed += performance.now() - timerStart;
+        timerRunning = false;
+        clearInterval(timerInterval);
+        btnTimerToggle.textContent = 'Starta';
+        btnTimerToggle.classList.remove('bg-rose-500', 'text-white');
+        btnTimerToggle.classList.add('bg-gold-500', 'text-navy-950');
+      } else {
+        timerStart = performance.now();
+        timerRunning = true;
+        timerInterval = setInterval(updateTimerUI, 50);
+        btnTimerToggle.textContent = 'Pausa';
+        btnTimerToggle.classList.remove('bg-gold-500', 'text-navy-950');
+        btnTimerToggle.classList.add('bg-rose-500', 'text-white');
+      }
+    });
+
+    btnTimerReset.addEventListener('click', () => {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      timerElapsed = 0;
+      btnTimerToggle.textContent = 'Starta';
+      btnTimerToggle.classList.remove('bg-rose-500', 'text-white');
+      btnTimerToggle.classList.add('bg-gold-500', 'text-navy-950');
+      updateTimerUI();
+    });
+
+    // =========================================================================
+    // SCORING HELPERS (Del 3 Årtalsspaning)
+    // =========================================================================
+    function calcYearScore(guessVal, actualYear) {
+      if (guessVal === '' || guessVal === null || guessVal === undefined) return null;
+      const g = parseInt(guessVal, 10);
+      if (isNaN(g)) return null;
+      if (g === actualYear) return 2.0;
+      const diff = Math.abs(g - actualYear);
+      const penalty = Math.min(2.0, diff * 0.1);
+      return Number((-penalty).toFixed(1));
+    }
+
+    function calcTeamTotals(team) {
+      const d1 = Math.max(0, Math.min(20, parseFloat(team.d1) || 0));
+      const d2 = Math.max(0, Math.min(18, parseFloat(team.d2) || 0));
+      const d4 = Math.max(0, Math.min(10, parseFloat(team.d4) || 0));
+
+      let d3Sum = 0;
+      const d3PerSong = QUIZ_DATA.del3.map((song, idx) => {
+        const s = calcYearScore(team.d3Guesses?.[idx], song.year);
+        if (s !== null) d3Sum += s;
+        return s;
+      });
+      d3Sum = Number(d3Sum.toFixed(1));
+      const total = Number((d1 + d2 + d3Sum + d4).toFixed(1));
+      return { d1, d2, d3Sum, d3PerSong, d4, total };
+    }
+
+    function formatSvScore(num) {
+      if (num === null) return '—';
+      const fixed = num.toFixed(1).replace('.', ',');
+      return num > 0 ? `+${fixed}` : fixed;
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS FOR QUIZ TABS
+    // =========================================================================
+    function sectionHeaderHtml(title, badge, subtitle) {
+      return `
+        <div class="bg-navy-800/80 border border-gold-500/20 rounded-2xl p-4 gold-glow">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-gold-300">${title}</h2>
+            <span class="px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-bold whitespace-nowrap">${badge}</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    function renderDel1() {
+      const container = document.getElementById('tab-del1');
+      let html = sectionHeaderHtml(
+        'Del 1: Intro-fällan',
+        'Max 20 p',
+        '10 låtar, ett från varje årtionde. Spela 5–10 sekunder innan sången kommer in. <strong>1 p artist + 1 p låt.</strong>'
+      );
+
+      QUIZ_DATA.del1.forEach((item, index) => {
+        const isPlayed = !!state.played[item.id];
+        const isRevealed = !!state.revealed[item.id];
+        html += `
+          <div class="bg-navy-800/90 border border-slate-700/80 rounded-2xl p-4 transition ${isPlayed ? 'card-played' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-navy-950 border border-gold-500/40 text-gold-400 font-extrabold text-sm flex items-center justify-center">${index + 1}</span>
+                <span class="text-base font-bold text-white">${item.label}</span>
+              </div>
+              <button onclick="togglePlayed('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border active:scale-95 transition ${isPlayed ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-navy-900 border-slate-600 text-slate-300'}">
+                ${isPlayed ? '✓ Spelat' : 'Markera spelat'}
+              </button>
+            </div>
+            <button onclick="toggleReveal('${item.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition active:scale-[0.98] ${isRevealed ? 'bg-navy-900 border border-slate-700 text-slate-300' : 'bg-gold-500/15 border border-gold-500/40 text-gold-300'}">
+              ${isRevealed ? 'Dölj facit' : '👁 Visa facit'}
+            </button>
+            ${isRevealed ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/25 space-y-1.5">
+                <p class="text-sm font-extrabold text-gold-300">${item.artist} – <span class="text-white">${item.title}</span></p>
+                <p class="text-xs text-slate-300"><strong class="text-gold-400">Spela:</strong> ${item.cue}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderDel2() {
+      const container = document.getElementById('tab-del2');
+      let html = sectionHeaderHtml(
+        'Del 2: Året som gått – 2026',
+        'Max 18 p',
+        '6 låtar kopplade till stora händelser 2026. <strong>1 p artist + 1 p låt + 1 p händelse/dag.</strong>'
+      );
+
+      QUIZ_DATA.del2.forEach((item, index) => {
+        const isPlayed = !!state.played[item.id];
+        const isRevealed = !!state.revealed[item.id];
+        html += `
+          <div class="bg-navy-800/90 border border-slate-700/80 rounded-2xl p-4 transition ${isPlayed ? 'card-played' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-navy-950 border border-gold-500/40 text-gold-400 font-extrabold text-sm flex items-center justify-center">${index + 1}</span>
+                <span class="text-base font-bold text-white">${item.label}</span>
+              </div>
+              <button onclick="togglePlayed('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border active:scale-95 transition ${isPlayed ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-navy-900 border-slate-600 text-slate-300'}">
+                ${isPlayed ? '✓ Spelat' : 'Markera spelat'}
+              </button>
+            </div>
+            <button onclick="toggleReveal('${item.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition active:scale-[0.98] ${isRevealed ? 'bg-navy-900 border border-slate-700 text-slate-300' : 'bg-gold-500/15 border border-gold-500/40 text-gold-300'}">
+              ${isRevealed ? 'Dölj facit' : '👁 Visa facit'}
+            </button>
+            ${isRevealed ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/25 space-y-1.5">
+                <p class="text-sm font-extrabold text-gold-300">${item.artist} – <span class="text-white">${item.title}</span></p>
+                <p class="text-xs text-slate-200"><strong class="text-emerald-400">Händelse:</strong> ${item.event}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderDel3() {
+      const container = document.getElementById('tab-del3');
+      let html = sectionHeaderHtml(
+        'Del 3: Årtalsspaning',
+        'Max 10 p',
+        '5 låtar, bara årtal! Exakt rätt år = <strong class="text-emerald-400">+2,0 p</strong>, annars <strong class="text-rose-400">−0,1 p per felår</strong> (tak −2,0 p per låt).'
+      );
+
+      QUIZ_DATA.del3.forEach((item, index) => {
+        const isPlayed = !!state.played[item.id];
+        const isRevealed = !!state.revealed[item.id];
+        html += `
+          <div class="bg-navy-800/90 border border-slate-700/80 rounded-2xl p-4 transition ${isPlayed ? 'card-played' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-navy-950 border border-gold-500/40 text-gold-400 font-extrabold text-sm flex items-center justify-center">${index + 1}</span>
+                <span class="text-base font-bold text-white">${item.label}</span>
+              </div>
+              <button onclick="togglePlayed('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border active:scale-95 transition ${isPlayed ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-navy-900 border-slate-600 text-slate-300'}">
+                ${isPlayed ? '✓ Spelat' : 'Markera spelat'}
+              </button>
+            </div>
+            <button onclick="toggleReveal('${item.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition active:scale-[0.98] ${isRevealed ? 'bg-navy-900 border border-slate-700 text-slate-300' : 'bg-gold-500/15 border border-gold-500/40 text-gold-300'}">
+              ${isRevealed ? 'Dölj facit' : '👁 Visa facit'}
+            </button>
+            ${isRevealed ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/25 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-extrabold text-white">${item.artist}</p>
+                  <p class="text-xs text-slate-300">${item.title}</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 font-extrabold text-lg tabular-nums">
+                  ${item.year}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderDel4() {
+      const container = document.getElementById('tab-del4');
+      let html = sectionHeaderHtml(
+        'Del 4: Nyårs-SNABBIS',
+        'Max 10 p',
+        'Spela först, ställ frågan efteråt! <strong>2 p per rätt svar.</strong> Använd timern högst upp för Queen-klippet.'
+      );
+
+      QUIZ_DATA.del4.forEach((item, index) => {
+        const isPlayed = !!state.played[item.id];
+        const isRevealed = !!state.revealed[item.id];
+        const noteVal = item.noteKey ? (state.notes[item.noteKey] || '') : '';
+        html += `
+          <div class="bg-navy-800/90 border border-slate-700/80 rounded-2xl p-4 transition ${isPlayed ? 'card-played' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-navy-950 border border-gold-500/40 text-gold-400 font-extrabold text-sm flex items-center justify-center">${index + 1}</span>
+                <span class="text-base font-bold text-white">${item.label}</span>
+              </div>
+              <button onclick="togglePlayed('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border active:scale-95 transition ${isPlayed ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-navy-900 border-slate-600 text-slate-300'}">
+                ${isPlayed ? '✓ Spelat' : 'Markera spelat'}
+              </button>
+            </div>
+            <button onclick="toggleReveal('${item.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition active:scale-[0.98] ${isRevealed ? 'bg-navy-900 border border-slate-700 text-slate-300' : 'bg-gold-500/15 border border-gold-500/40 text-gold-300'}">
+              ${isRevealed ? 'Dölj facit & fråga' : '👁 Visa låt, fråga & facit'}
+            </button>
+            ${isRevealed ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/25 space-y-2">
+                <p class="text-sm font-extrabold text-gold-300">${item.artist} – <span class="text-white">${item.title}</span></p>
+                <p class="text-xs text-slate-200"><strong class="text-sky-400">Fråga efteråt:</strong> ${item.question}</p>
+                <p class="text-xs text-slate-200"><strong class="text-emerald-400">Facit:</strong> ${item.answer}</p>
+              </div>
+            ` : ''}
+            ${item.noteKey ? `
+              <div class="mt-3 pt-3 border-t border-slate-700/70">
+                <label class="block text-[11px] font-semibold text-gold-300 mb-1">${item.noteLabel} (sparas automatiskt)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  value="${noteVal.replace(/"/g, '&quot;')}"
+                  oninput="updateNote('${item.noteKey}', this.value)"
+                  placeholder="T.ex. 19,2 eller 12"
+                  class="w-full bg-navy-950 border border-slate-600 focus:border-gold-400 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // RENDER SCOREBOARD & TEAMS
+    // =========================================================================
+    function renderPoang() {
+      const container = document.getElementById('tab-poang');
+
+      // Rank teams
+      const ranked = state.teams
+        .map(t => ({ team: t, stats: calcTeamTotals(t) }))
+        .sort((a, b) => b.stats.total - a.stats.total);
+
+      let html = `
+        <div class="bg-navy-800/80 border border-gold-500/20 rounded-2xl p-4 gold-glow space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-gold-300">🏆 Topplista (av 58 p)</h2>
+            <span class="text-xs text-slate-400 font-semibold">${state.teams.length} lag</span>
+          </div>
+
+          <form onsubmit="addTeam(event)" class="flex gap-2">
+            <input id="newTeamName" type="text" placeholder="Nytt lagnamn..." class="flex-1 bg-navy-950 border border-slate-600 focus:border-gold-400 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm active:scale-95 transition whitespace-nowrap">
+              + Lägg till
+            </button>
+          </form>
+
+          ${ranked.length === 0 ? `
+            <div class="text-center py-6 text-slate-400 text-sm">
+              Lägg till era lag ovan för att börja räkna poäng!
+            </div>
+          ` : `
+            <div class="space-y-2 pt-1">
+              ${ranked.map(({ team, stats }, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+                return `
+                  <div class="flex items-center justify-between bg-navy-950/90 border ${idx === 0 ? 'border-gold-400/60' : 'border-slate-700/80'} rounded-xl px-3.5 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-base font-extrabold w-6 text-center">${medal}</span>
+                      <span class="font-bold text-white truncate">${escapeHtml(team.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-[11px] text-slate-400 hidden sm:inline">D1:${stats.d1} • D2:${stats.d2} • D3:${formatSvScore(stats.d3Sum)} • D4:${stats.d4}</span>
+                      <span class="text-lg font-extrabold text-gold-400 tabular-nums">${stats.total.toFixed(1).replace('.', ',')} p</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+
+      // Individual team scorecards
+      state.teams.forEach(team => {
+        const stats = calcTeamTotals(team);
+        html += `
+          <div class="bg-navy-800/90 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-2.5">
+              <div>
+                <h3 class="text-base font-extrabold text-white">${escapeHtml(team.name)}</h3>
+                <p class="text-xs text-gold-300 font-semibold">Totalt: ${stats.total.toFixed(1).replace('.', ',')} / 58 p</p>
+              </div>
+              <button onclick="askDeleteTeam('${team.id}', '${escapeAttr(team.name)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold active:scale-95">
+                Ta bort
+              </button>
+            </div>
+
+            <!-- D1, D2, D4 quick inputs -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-navy-950/70 p-2.5 rounded-xl border border-slate-700/70">
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Del 1 <span class="text-slate-500">(max 20)</span></label>
+                <input type="number" inputmode="decimal" min="0" max="20" step="0.5" value="${team.d1 ?? ''}" onchange="updateTeamField('${team.id}', 'd1', this.value)" class="w-full bg-navy-900 border border-slate-600 focus:border-gold-400 rounded-lg px-2 py-1.5 text-center font-bold text-white outline-none tabular-nums" />
+              </div>
+              <div class="bg-navy-950/70 p-2.5 rounded-xl border border-slate-700/70">
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Del 2 <span class="text-slate-500">(max 18)</span></label>
+                <input type="number" inputmode="decimal" min="0" max="18" step="0.5" value="${team.d2 ?? ''}" onchange="updateTeamField('${team.id}', 'd2', this.value)" class="w-full bg-navy-900 border border-slate-600 focus:border-gold-400 rounded-lg px-2 py-1.5 text-center font-bold text-white outline-none tabular-nums" />
+              </div>
+              <div class="bg-navy-950/70 p-2.5 rounded-xl border border-slate-700/70">
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">Del 4 <span class="text-slate-500">(max 10)</span></label>
+                <input type="number" inputmode="decimal" min="0" max="10" step="0.5" value="${team.d4 ?? ''}" onchange="updateTeamField('${team.id}', 'd4', this.value)" class="w-full bg-navy-900 border border-slate-600 focus:border-gold-400 rounded-lg px-2 py-1.5 text-center font-bold text-white outline-none tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Del 3: Årtalsspaning auto-calculator -->
+            <div class="bg-navy-950/70 p-3 rounded-xl border border-gold-500/20 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-gold-300">Del 3: Årtalsspaning (gissat år)</span>
+                <span class="text-xs font-extrabold ${stats.d3Sum >= 0 ? 'text-emerald-400' : 'text-rose-400'} tabular-nums">Summa: ${formatSvScore(stats.d3Sum)} p</span>
+              </div>
+              <div class="space-y-1.5">
+                ${QUIZ_DATA.del3.map((song, idx) => {
+                  const guess = team.d3Guesses?.[idx] ?? '';
+                  const s = stats.d3PerSong[idx];
+                  const colorCls = s === null ? 'text-slate-500' : s > 0 ? 'text-emerald-400' : 'text-rose-400';
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="text-slate-300 truncate flex-1">${idx + 1}. ${song.artist} <span class="text-slate-500">(${song.year})</span></span>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        placeholder="År"
+                        value="${guess}"
+                        onchange="updateTeamGuess('${team.id}', ${idx}, this.value)"
+                        class="w-20 bg-navy-900 border border-slate-600 focus:border-gold-400 rounded-lg px-2 py-1 text-center font-bold text-white outline-none tabular-nums"
+                      />
+                      <span class="w-12 text-right font-extrabold tabular-nums ${colorCls}">${formatSvScore(s)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // ACTIONS & EVENTS
+    // =========================================================================
+    window.togglePlayed = function(id) {
+      state.played[id] = !state.played[id];
+      saveState();
+      renderCurrentTab();
+    };
+
+    window.toggleReveal = function(id) {
+      state.revealed[id] = !state.revealed[id];
+      renderCurrentTab();
+    };
+
+    window.updateNote = function(key, val) {
+      state.notes[key] = val;
+      saveState();
+    };
+
+    window.addTeam = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTeamName');
+      const name = (input.value || '').trim();
+      if (!name) return;
+      state.teams.push({
+        id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name,
+        d1: '',
+        d2: '',
+        d4: '',
+        d3Guesses: ['', '', '', '', '']
+      });
+      saveState();
+      renderPoang();
+    };
+
+    window.updateTeamField = function(teamId, field, value) {
+      const t = state.teams.find(x => x.id === teamId);
+      if (!t) return;
+      t[field] = value;
+      saveState();
+      renderPoang();
+    };
+
+    window.updateTeamGuess = function(teamId, idx, value) {
+      const t = state.teams.find(x => x.id === teamId);
+      if (!t) return;
+      if (!Array.isArray(t.d3Guesses)) t.d3Guesses = ['', '', '', '', ''];
+      t.d3Guesses[idx] = value;
+      saveState();
+      renderPoang();
+    };
+
+    // Custom confirm modal for deleting team
+    let pendingDeleteId = null;
+    const confirmModal = document.getElementById('confirmModal');
+    window.askDeleteTeam = function(id, name) {
+      pendingDeleteId = id;
+      document.getElementById('confirmTitle').textContent = `Ta bort "${name}"?`;
+      confirmModal.classList.remove('hidden');
+    };
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      pendingDeleteId = null;
+      confirmModal.classList.add('hidden');
+    });
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        state.teams = state.teams.filter(t => t.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        saveState();
+        renderPoang();
+      }
+      confirmModal.classList.add('hidden');
+    });
+
+    // Rules modal
+    const rulesModal = document.getElementById('rulesModal');
+    document.getElementById('btnRules').addEventListener('click', () => rulesModal.classList.remove('hidden'));
+    document.getElementById('btnCloseRules').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    document.getElementById('btnResetPlayed').addEventListener('click', () => {
+      state.played = {};
+      saveState();
+      renderCurrentTab();
+      rulesModal.classList.add('hidden');
+    });
+
+    // Tab navigation
+    let activeTab = 'del1';
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tabName) {
+          b.classList.add('tab-active');
+          b.classList.remove('text-slate-400');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('text-slate-400');
+        }
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      if (activeTab === 'del1') renderDel1();
+      else if (activeTab === 'del2') renderDel2();
+      else if (activeTab === 'del3') renderDel3();
+      else if (activeTab === 'del4') renderDel4();
+      else if (activeTab === 'poang') renderPoang();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // INIT
+    loadState();
+    renderDel1();
+  </script>
+</body>
+</html>
